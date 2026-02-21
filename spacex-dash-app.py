@@ -41,7 +41,8 @@ app.layout = html.Div(children=[html.H1('SpaceX Launch Records Dashboard',
                                                 min=0,
                                                 max=10000,
                                                 step=1000,
-                                                marks={0:'0', 100:'100'},
+                                                #marks={0:'0', 100:'100'},
+                                                marks = dict( [(v,str(v)) for v in range(0,10000,1000)] ),
                                                 value=[min_payload, max_payload]),
 
                                 # TASK 4: Add a scatter chart to show the correlation between payload and launch success
@@ -65,7 +66,7 @@ def get_pie_chart(entered_site):
         site_data = spacex_df[spacex_df['Launch Site'] == entered_site]
         fig = px.pie(site_data[['Launch Site', 'class']], 
                      names='class', 
-                     title='Success Rate of Launch Site')
+                     title='Success Rate')
         return fig
 
 
@@ -78,6 +79,11 @@ def make_scatter(site, payload):
     data = spacex_df
     if site != 'ALL':
         data = spacex_df[spacex_df['Launch Site'] == site]
+
+    data = data[data['Payload Mass (kg)'] >= payload[0]]
+    data = data[data['Payload Mass (kg)'] <= payload[1]]
+
+#    print(payload)
     
     fig = px.scatter(data, x='Payload Mass (kg)', y='class', color='Booster Version Category')
     return fig
